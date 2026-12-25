@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navila Shop - Link Produk</title>
+<meta name="description" content="Fashion wanita nyaman untuk ibu-ibu aktif. Cari nomor kodenya sesuai yang disebut di video ya bun.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#fdf6f0;color:#3d2c23;padding:24px 16px 48px}
+.wrap{max-width:480px;margin:0 auto}
+h1{text-align:center;font-size:30px;color:#b5542d}
+.handle{text-align:center;color:#8a6d5c;margin:4px 0 6px}
+.sub{text-align:center;color:#6b5546;margin-bottom:20px}
+input{width:100%;padding:14px 16px;border:2px solid #e8cdb8;border-radius:14px;font-size:16px;background:#fff;margin-bottom:18px}
+.card{background:#fff;border:1px solid #f0ddcc;border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(181,84,45,.08)}
+.kode{display:inline-block;background:#b5542d;color:#fff;font-weight:700;border-radius:999px;padding:4px 14px;font-size:15px;margin-bottom:10px}
+.nama{font-size:18px;font-weight:600;line-height:1.35;margin-bottom:4px}
+.toko{color:#8a6d5c;font-size:14px;margin-bottom:16px}
+.btns{display:flex;gap:10px}
+.btn{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:16px;padding:15px 8px;border-radius:14px}
+.tiktok{background:#111;color:#fff}
+.shopee{background:#e9e2dc;color:#9b8d82;pointer-events:none}
+.share{display:block;margin:14px auto 0;background:none;border:none;color:#b5542d;font-size:14px;cursor:pointer}
+.empty{display:none;text-align:center;color:#8a6d5c;padding:24px}
+footer{text-align:center;color:#b39a89;font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Navila Shop</h1>
+<p class="handle">@navila.shop77</p>
+<p class="sub">Fashion wanita nyaman untuk ibu-ibu aktif 💛<br>Cari nomor kodenya sesuai yang disebut di video ya bun.</p>
+<input id="cari" type="search" inputmode="search" placeholder="Ketik nomor kode, mis. 1">
+<div class="card" data-kode="1" data-nama="sweatpants loose highwaist celana panjang">
+<span class="kode">Kode 1</span>
+<p class="nama">Sweatpants Loose Highwaist Celana Panjang Daily Wanita</p>
+<p class="toko">ilvastoreco</p>
+<div class="btns">
+<a class="btn tiktok" href="https://vt.tokopedia.com/t/ZS9aEx48AbHpr-Y0plH/">Beli di TikTok</a>
+<a class="btn shopee" aria-disabled="true">Beli di Shopee — segera</a>
+</div>
+<button class="share" onclick="bagikan()">Bagikan</button>
+</div>
+<p class="empty" id="kosong">Kode tidak ditemukan bun, coba nomor lain ya.</p>
+<footer>Navila Shop — terima kasih sudah mampir 💛</footer>
+</div>
+<script>
+var cari=document.getElementById('cari'),kosong=document.getElementById('kosong');
+cari.addEventListener('input',function(){
+  var q=cari.value.trim().toLowerCase(),ada=false;
+  document.querySelectorAll('.card').forEach(function(c){
+    var cocok=!q||c.dataset.kode===q.replace(/^0+/,'')||c.dataset.nama.indexOf(q)>-1;
+    c.style.display=cocok?'':'none';if(cocok)ada=true;
+  });
+  kosong.style.display=ada?'none':'block';
+});
+function bagikan(){
+  var url='https://vt.tokopedia.com/t/ZS9aEx48AbHpr-Y0plH/';
+  if(navigator.share){navigator.share({title:'Sweatpants Loose Highwaist',url:url});}
+  else{navigator.clipboard.writeText(url);alert('Link produk tersalin');}
+}
+</script>
+</body>
+</html>
