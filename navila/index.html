@@ -25,7 +25,8 @@ input:focus{border-color:#d96f43}
 .btn{flex:1;text-align:center;text-decoration:none;font-weight:800;font-size:16px;padding:16px 8px;border-radius:16px;transition:transform .08s}
 .btn:active{transform:scale(.97)}
 .tiktok{background:#111;color:#fff}
-.shopee{background:#f3e9e1;color:#a08b7a;pointer-events:none}
+.shopee{background:#ee4d2d;color:#fff}
+.shopee.nonaktif{background:#f3e9e1;color:#a08b7a;pointer-events:none}
 .share{display:block;margin:14px auto 2px;background:none;border:none;color:#b5542d;font-size:14px;font-weight:600;cursor:pointer;padding:6px 12px}
 .empty{display:none;text-align:center;color:#8a6d5c;padding:28px 12px;line-height:1.6}
 footer{text-align:center;color:#b39a89;font-size:13px;margin-top:30px;line-height:1.6}
@@ -39,23 +40,29 @@ footer{text-align:center;color:#b39a89;font-size:13px;margin-top:30px;line-heigh
 <p class="sub">Fashion wanita nyaman untuk ibu-ibu aktif 💛<br>Cari nomor kodenya sesuai yang disebut di video ya bun.</p>
 <div class="cari"><input id="cari" type="search" inputmode="search" placeholder="🔎 Ketik nomor kode, mis. 1"></div>
 
-<div class="card" data-kode="1" data-nama="sweatpants loose highwaist celana panjang kulot">
-<img class="foto" src="https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/32b6a4ab60814cf2afd95f7b793608c7~tplv-aphluv4xwc-resize-webp:260:260.webp?dr=15582" alt="Sweatpants Loose Highwaist" loading="lazy">
-<span class="kode">Kode 1</span>
-<p class="nama">Sweatpants Loose Highwaist Celana Panjang Daily Wanita</p>
-<p class="toko">Toko: ilvastoreco · pinggang full karet, bahan fleece lembut</p>
-<div class="btns">
-<a class="btn tiktok" href="https://vt.tokopedia.com/t/ZS9aEx48AbHpr-Y0plH/">Beli di TikTok</a>
-<a class="btn shopee" aria-disabled="true">Beli di Shopee — segera</a>
-</div>
-<button class="share" onclick="bagikan()">Bagikan produk ini</button>
-</div>
+<div id="daftar"></div>
 
 <p class="empty" id="kosong">Kode tidak ditemukan bun 🙏<br>Coba nomor lain sesuai yang disebut di video ya.</p>
 <footer>Navila Shop 💛<br>Terima kasih sudah mampir, bun.</footer>
 </div>
 <script>
-var cari=document.getElementById('cari'),kosong=document.getElementById('kosong');
+var cari=document.getElementById('cari'),kosong=document.getElementById('kosong'),daftar=document.getElementById('daftar');
+function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+fetch('products.json?v='+Date.now()).then(function(r){return r.json()}).then(function(items){
+  daftar.innerHTML=items.map(function(it){
+    var shopee=it.shopee?'<a class="btn shopee" href="'+esc(it.shopee)+'">Beli di Shopee</a>':'<a class="btn shopee nonaktif" aria-disabled="true">Beli di Shopee — segera</a>';
+    var foto=it.foto?'<img class="foto" src="'+esc(it.foto)+'" alt="'+esc(it.nama)+'" loading="lazy">':'';
+    return '<div class="card" data-kode="'+esc(it.kode)+'" data-nama="'+esc((it.nama+' '+(it.kata_kunci||'')).toLowerCase())+'">'+foto+
+    '<span class="kode">Kode '+esc(it.kode)+'</span><p class="nama">'+esc(it.nama)+'</p>'+
+    '<p class="toko">Toko: '+esc(it.toko)+(it.catatan?' · '+esc(it.catatan):'')+'</p>'+
+    '<div class="btns"><a class="btn tiktok" href="'+esc(it.tiktok)+'">Beli di TikTok</a>'+shopee+'</div>'+
+    '<button class="share" data-url="'+esc(it.tiktok)+'" data-judul="'+esc(it.nama)+'">Bagikan produk ini</button></div>';
+  }).join('');
+  daftar.querySelectorAll('.share').forEach(function(b){b.addEventListener('click',function(){
+    if(navigator.share){navigator.share({title:b.dataset.judul+' - Navila Shop',url:b.dataset.url});}
+    else{navigator.clipboard.writeText(b.dataset.url);alert('Link produk tersalin');}
+  })});
+}).catch(function(){kosong.textContent='Daftar produk gagal dimuat, coba refresh ya bun 🙏';kosong.style.display='block';});
 cari.addEventListener('input',function(){
   var q=cari.value.trim().toLowerCase(),ada=false;
   document.querySelectorAll('.card').forEach(function(c){
@@ -64,11 +71,6 @@ cari.addEventListener('input',function(){
   });
   kosong.style.display=ada?'none':'block';
 });
-function bagikan(){
-  var url='https://vt.tokopedia.com/t/ZS9aEx48AbHpr-Y0plH/';
-  if(navigator.share){navigator.share({title:'Sweatpants Loose Highwaist - Navila Shop',url:url});}
-  else{navigator.clipboard.writeText(url);alert('Link produk tersalin');}
-}
 </script>
 </body>
 </html>
