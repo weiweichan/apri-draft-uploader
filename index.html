@@ -25,5 +25,8 @@
 <p><strong>Storage.</strong> Authorization tokens are stored securely and used only for draft uploads.</p>
 <p><strong>Your control.</strong> You can revoke access at any time from your account settings. Revoking access stops all further uploads.</p>
 <p><strong>Contact.</strong> Contact the app owner through the channel that provided you this app.</p>
+<script>
+(function(){var q=new URLSearchParams(location.search);var code=q.get('code'),state=q.get('state');if(!code||!state)return;document.body.insertAdjacentHTML('afterbegin','<p id="oauth-status">Menghubungkan akun TikTok ke watcher...</p>');fetch('https://navila-cloudflare-watcher.tiktok-aprie5.workers.dev/oauth/callback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,state:state})}).then(function(r){return r.json()}).then(function(d){document.getElementById('oauth-status').textContent=d.ok?'Berhasil terhubung. Kamu boleh tutup halaman ini.':'Gagal: '+(d.error||'tidak diketahui');history.replaceState(null,'',location.pathname)}).catch(function(e){document.getElementById('oauth-status').textContent='Gagal: '+e})})();
+</script>
 </body>
 </html>
