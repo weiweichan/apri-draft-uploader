@@ -77,12 +77,12 @@ var cari=document.getElementById('cari'),kosong=document.getElementById('kosong'
 function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 fetch('products.json?v='+Date.now()).then(function(r){return r.json()}).then(function(items){
   daftar.innerHTML=items.map(function(it){
-    var shopee=it.shopee?'<a class="btn shopee" href="'+esc(it.shopee)+'">Beli di Shopee</a>':'<a class="btn shopee nonaktif" aria-disabled="true">Beli di Shopee — segera</a>';
+    var shopee=it.shopee?'<a class="btn shopee" data-kode="'+esc(it.kode)+'" href="'+esc(it.shopee)+'">Beli di Shopee</a>':'<a class="btn shopee nonaktif" aria-disabled="true">Beli di Shopee — segera</a>';
     var foto=it.foto?'<img class="foto" src="'+esc(it.foto)+'" alt="'+esc(it.nama)+'" loading="lazy">':'';
     return '<div class="card" data-kode="'+esc(it.kode)+'" data-nama="'+esc((it.nama+' '+(it.kata_kunci||'')).toLowerCase())+'">'+foto+
     '<span class="kode">Kode '+esc(it.kode)+'</span><p class="nama">'+esc(it.nama)+'</p>'+
     '<p class="toko">Toko: '+esc(it.toko)+(it.catatan?' · '+esc(it.catatan):'')+'</p>'+
-    '<div class="btns"><a class="btn tiktok" href="'+esc(it.tiktok)+'">Beli di TikTok</a>'+shopee+'</div>'+
+    '<div class="btns"><a class="btn tiktok" data-kode="'+esc(it.kode)+'" href="'+esc(it.tiktok)+'">Beli di TikTok</a>'+shopee+'</div>'+
     '<button class="share" data-url="'+esc(it.tiktok)+'" data-judul="'+esc(it.nama)+'">Bagikan produk ini</button></div>';
   }).join('');
   daftar.querySelectorAll('.share').forEach(function(b){b.addEventListener('click',function(){
@@ -100,8 +100,22 @@ cari.addEventListener('input',function(){
 });
 
 window.addEventListener('load',function(){setTimeout(function(){document.getElementById('loader').classList.add('hilang')},350)});
+function asalKlik(){
+  var q=new URLSearchParams(location.search),f=(q.get('from')||q.get('utm_source')||'').toLowerCase();
+  var r=(document.referrer||'').toLowerCase(),s=f||r;
+  if(s.indexOf('instagram')>-1)return'instagram';
+  if(s.indexOf('facebook')>-1||s.indexOf('fb.')>-1)return'facebook';
+  if(s.indexOf('tiktok')>-1)return'tiktok';
+  if(s.indexOf('shopee')>-1)return'shopee';
+  if(s.indexOf('google')>-1)return'google';
+  if(s.indexOf('whatsapp')>-1||s.indexOf('wa.me')>-1)return'whatsapp';
+  return r?'lainnya':'langsung';
+}
 document.addEventListener('click',function(e){
   var a=e.target.closest('a.btn');if(!a||a.classList.contains('nonaktif'))return;
+  try{var data=JSON.stringify({kode:Number(a.dataset.kode),tujuan:a.classList.contains('shopee')?'shopee':'tiktok',asal:asalKlik()});
+  if(navigator.sendBeacon){navigator.sendBeacon('https://navila-cloudflare-watcher.tiktok-aprie5.workers.dev/track/click',new Blob([data],{type:'text/plain'}));}
+  else{fetch('https://navila-cloudflare-watcher.tiktok-aprie5.workers.dev/track/click',{method:'POST',body:data,keepalive:true});}}catch(_){}
   var teks=a.classList.contains('shopee')?'Membuka Shopee…':'Membuka TikTok…';
   document.getElementById('overlay-teks').textContent=teks;
   document.getElementById('overlay').classList.add('tampil');
